@@ -1,22 +1,45 @@
-# DeskTask
+# DeskTask 桌面待办
 
-Windows desktop todo panel built with WPF and SQLite. It starts in the system tray, can stay on the desktop after Win+D, and keeps task data locally.
+DeskTask 是一个 Windows 桌面待办便笺，使用 WPF 和 SQLite 编写。任务数据保存在本机，可通过 JSON 文件在不同设备间迁移。
 
-## Features
+## 下载与安装
 
-- Quick task entry, completion history, recurring tasks, deadlines, and scheduled reminders
-- Cross-device task backup using JSON import/export
-- Tray-only startup and optional startup shortcut in the installer
-- Adjustable panel transparency and window locking/resizing
+- [下载 Windows x64 安装程序](https://github.com/ww-hope/To-do-list/releases/download/v1.0.0/DeskTask-Setup.exe)
+- 运行安装程序，按提示完成安装。安装时可以勾选“登录 Windows 后自动启动”。
+- 程序启动后只显示在系统托盘，不占用任务栏。双击托盘图标可打开待办窗口，右键托盘图标可导入、导出任务或退出程序。
 
-Task data is stored at `%LOCALAPPDATA%\DeskTask\desktask.db`.
+## 功能
 
-## Build
+- 输入任务后按 Enter 添加；鼠标滚轮可滚动任务列表。
+- 勾选普通任务后，它会从当前列表移走；可在右上角三点菜单的“历史记录”中查看或恢复。
+- 每条任务可设置计划日期、可选截止时间、定时提醒和循环周期。时间通过下拉菜单选择，也可以留空。
+- 循环周期支持每天、每周、每月和每年。完成循环任务后，会自动排到下一周期。
+- 定时提醒通过弹窗显示，默认停留 30 秒。
+- 支持调整窗口透明度、锁定窗口，以及从窗口四边和四角缩放。
+- 任务可导出为 `.desktask.json` 文件，再导入另一台设备。导入会追加任务并跳过完全重复项，包含完成状态、提醒和循环规则。
 
-Requires the .NET 10 SDK and Windows Desktop targeting pack.
+## 数据位置
+
+任务数据库保存在：
+
+```text
+%LOCALAPPDATA%\DeskTask\desktask.db
+```
+
+## 从源码构建
+
+构建环境：Windows x64、.NET 10 SDK、Inno Setup 6。
+
+发布自包含应用：
 
 ```powershell
 dotnet publish DeskTask\DeskTask.csproj -c Release -r win-x64 --self-contained true -o Installer\Payload
 ```
 
-To build the Windows installer, compile `Installer\DeskTask.iss` with Inno Setup 6. The installer has an optional per-user startup task.
+生成安装程序：
+
+```powershell
+ISCC Installer\DeskTask.iss
+```
+
+安装脚本会生成 Windows 安装程序，并提供可选的当前用户开机启动项。
