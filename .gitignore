@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+Installer/Payload/
+Installer/Output/
+Package/
+*.zip
+DeskTask-Setup.exe
+*.db
+*.db-shm
+*.db-wal
