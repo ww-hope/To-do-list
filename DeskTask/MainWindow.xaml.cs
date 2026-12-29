@@ -84,7 +84,7 @@ public partial class MainWindow : Window
         windowMenu.Items.Add(new Separator());
         var hideItem = new MenuItem { Header = "隐藏到托盘" }; hideItem.Click += Hide_Click; windowMenu.Items.Add(hideItem);
         MoreButton.ContextMenu = windowMenu;
-        var savedOpacity = double.TryParse(_store.GetSetting("Opacity"), out var opacity) ? Math.Clamp(opacity, 0.25, 1) : 1;
+        var savedOpacity = double.TryParse(_store.GetSetting("Opacity"), out var opacity) ? Math.Clamp(opacity, 0.05, 1) : 1;
         OpacitySlider.Value = savedOpacity; _panelAlpha = savedOpacity; ApplyTransparency(); OpacityLabel.Text = $"{(int)Math.Round(savedOpacity * 100)}%";
         _locked = _store.GetSetting("WindowLocked") == "1"; ApplyLockState(); _loadingSettings = false;
         SourceInitialized += (_, _) =>
@@ -176,8 +176,8 @@ public partial class MainWindow : Window
 
     private Border BuildTaskCard(TaskRecord task)
     {
-        var card = new Border { Background = Brushes.Transparent, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(0), Padding = new Thickness(4,5,4,5), Margin = new Thickness(0,0,0,2), Cursor = Cursors.Hand };
-        var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(28) }); grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var card = new Border { Background = Brushes.Transparent, BorderThickness = new Thickness(0), CornerRadius = new CornerRadius(0), Padding = new Thickness(0,5,0,5), Margin = new Thickness(0,0,0,2), Cursor = Cursors.Hand };
+        var grid = new Grid(); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(20) }); grid.ColumnDefinitions.Add(new ColumnDefinition()); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var checkMark = new TextBlock
         {
             Text = task.IsDone ? "✓" : "",
@@ -192,7 +192,7 @@ public partial class MainWindow : Window
         {
             Width = 17,
             Height = 17,
-            Margin = new Thickness(2,3,0,0),
+            Margin = new Thickness(0,3,0,0),
             BorderThickness = new Thickness(1),
             BorderBrush = new SolidColorBrush(Color.FromArgb(boxAlpha, 69,123,114)),
             Background = new SolidColorBrush(Color.FromArgb((byte)Math.Round(_panelAlpha * (task.IsDone ? 220 : 38)), 69,123,114)),
@@ -204,7 +204,7 @@ public partial class MainWindow : Window
         checkBox.MouseLeftButtonUp += (_, e) => { SetTaskDone(task, !task.IsDone); e.Handled = true; };
         checkBox.KeyDown += (_, e) => { if (e.Key is Key.Space or Key.Enter) { SetTaskDone(task, !task.IsDone); e.Handled = true; } };
         grid.Children.Add(checkBox);
-        var body = new StackPanel { Margin = new Thickness(2,0,4,0) };
+        var body = new StackPanel { Margin = new Thickness(2,0,2,0) };
         body.Children.Add(new TextBlock { Text = task.Title, FontSize = 14, FontWeight = FontWeights.Medium, Foreground = new SolidColorBrush(Color.FromRgb(42,52,47)), TextWrapping = TextWrapping.Wrap, TextDecorations = task.IsDone ? TextDecorations.Strikethrough : null });
         var meta = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,5,0,0) };
         if (task.Recurrence != RecurrencePattern.None)
@@ -231,7 +231,7 @@ public partial class MainWindow : Window
             Tag = task
         };
         reminderButton.Click += (_, _) => EditSchedule(task); actions.Children.Add(reminderButton);
-        var remove = new Button { Content = "×", Background = Brushes.Transparent, Foreground = new SolidColorBrush(Color.FromRgb(149,159,152)), Padding = new Thickness(6,0,3,3), FontSize = 17, VerticalAlignment = VerticalAlignment.Top, Tag = task }; remove.Click += Delete_Click; actions.Children.Add(remove);
+        var remove = new Button { Content = "×", Background = Brushes.Transparent, Foreground = new SolidColorBrush(Color.FromRgb(149,159,152)), Padding = new Thickness(6,0,0,3), FontSize = 17, VerticalAlignment = VerticalAlignment.Top, Tag = task }; remove.Click += Delete_Click; actions.Children.Add(remove);
         Grid.SetColumn(actions,2); grid.Children.Add(actions);
         card.Child = grid; card.MouseLeftButtonDown += (_, e) => { if (e.ClickCount == 2) Edit(task); };
         var context = new ContextMenu();
@@ -340,7 +340,7 @@ public partial class MainWindow : Window
     }
     private void ApplyTransparency()
     {
-        var a = (byte)Math.Round(Math.Clamp(_panelAlpha, 0.25, 1) * 255);
+        var a = (byte)Math.Round(Math.Clamp(_panelAlpha, 0.05, 1) * 255);
         PanelSurface.Background = new SolidColorBrush(Color.FromArgb(a, 248, 250, 248));
         SettingsPanel.Background = new SolidColorBrush(Color.FromArgb(a, 237, 243, 239));
     }

@@ -5,7 +5,7 @@
         Width="390" Height="420" MinWidth="220" MinHeight="200"
         WindowStyle="None" ResizeMode="CanResizeWithGrip"
         AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False">
-  <Border x:Name="PanelSurface" Background="#F8FAF8" BorderBrush="#DCE5E0" BorderThickness="1" Padding="22" CornerRadius="0">
+  <Border x:Name="PanelSurface" Background="#F8FAF8" BorderBrush="#DCE5E0" BorderThickness="1" Padding="8,10,4,22" CornerRadius="0">
     <Grid>
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
@@ -15,10 +15,10 @@
       <Grid Grid.Row="0" MouseLeftButtonDown="Header_MouseLeftButtonDown" MouseMove="Header_MouseMove" MouseLeftButtonUp="Header_MouseLeftButtonUp">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <TextBox x:Name="QuickInput" BorderThickness="0" Background="Transparent" Padding="4,3" VerticalContentAlignment="Center" FontSize="14" ToolTip="写下一个待办，按 Enter 添加" KeyDown="QuickInput_KeyDown" MouseEnter="QuickInput_MouseEnter" MouseLeave="QuickInput_MouseLeave" Margin="0,0,44,0" Height="34"/>
-        <Button x:Name="MoreButton" Grid.Column="1" Content="⋯" Width="28" Height="24" Padding="0,0,0,4" FontSize="18" Background="Transparent" BorderThickness="0" Margin="0,0,8,0" HorizontalAlignment="Right" VerticalAlignment="Top" ToolTip="更多设置" Click="More_Click"/>
+        <Button x:Name="MoreButton" Grid.Column="1" Content="⋯" Width="28" Height="24" Padding="0,0,0,4" FontSize="18" Background="Transparent" BorderThickness="0" Margin="0,-6,0,0" HorizontalAlignment="Right" VerticalAlignment="Top" ToolTip="更多设置" Click="More_Click"/>
       </Grid>
       <Border x:Name="SettingsPanel" Grid.Row="1" Visibility="Collapsed" Background="#EDF3EF" CornerRadius="0" Padding="12" Margin="0,10,0,0">
-        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="透明度" VerticalAlignment="Center" FontSize="12" Foreground="#60746A" Margin="0,0,10,0"/><Slider x:Name="OpacitySlider" Grid.Column="1" Minimum="0.25" Maximum="1" Value="1" VerticalAlignment="Center" ValueChanged="Opacity_Changed"/><TextBlock x:Name="OpacityLabel" Grid.Column="2" Text="100%" Width="40" TextAlignment="Right" VerticalAlignment="Center" FontSize="12" Foreground="#60746A" Margin="8,0,0,0"/></Grid>
+        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="透明度" VerticalAlignment="Center" FontSize="12" Foreground="#60746A" Margin="0,0,10,0"/><Slider x:Name="OpacitySlider" Grid.Column="1" Minimum="0.05" Maximum="1" Value="1" VerticalAlignment="Center" ValueChanged="Opacity_Changed"/><TextBlock x:Name="OpacityLabel" Grid.Column="2" Text="100%" Width="40" TextAlignment="Right" VerticalAlignment="Center" FontSize="12" Foreground="#60746A" Margin="8,0,0,0"/></Grid>
       </Border>
       <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Hidden"><StackPanel x:Name="TaskList"/></ScrollViewer>
     </Grid>

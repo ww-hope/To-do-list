@@ -12,7 +12,10 @@ public partial class App : System.Windows.Application
         base.OnStartup(e);
         var window = new MainWindow();
         MainWindow = window;
-        window.StartHiddenToTray();
+        if (e.Args.Any(arg => string.Equals(arg, "--tray", StringComparison.OrdinalIgnoreCase)))
+            window.StartHiddenToTray();
+        else
+            window.Show();
     }
 }
 
