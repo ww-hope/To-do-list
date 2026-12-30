@@ -380,7 +380,7 @@ public partial class MainWindow : Window
         if (!_headerDragging) return; _headerDragging = false; ((UIElement)sender).ReleaseMouseCapture(); SaveWindowLayout(); e.Handled = true;
     }
     private void Hide_Click(object sender, RoutedEventArgs e) { _desktop.SetUserHidden(true); Hide(); }
-    private void ShowPanel() { _desktop.SetUserHidden(false); Show(); WindowState = WindowState.Normal; Activate(); }
+    private void ShowPanel() => _desktop.ShowAndActivate();
     private void ExitApp() { _closingByExit = true; _tray.Visible = false; _tray.Dispose(); _desktop.Dispose(); Application.Current.Shutdown(); }
     protected override void OnClosed(EventArgs e) { if (_closingByExit) _tray.Dispose(); _desktop.Dispose(); base.OnClosed(e); }
 

@@ -39,6 +39,19 @@ public sealed class DesktopHostManager : IDisposable
         return true;
     }
 
+    public void ShowAndActivate()
+    {
+        _userHidden = false;
+        var hwnd = new WindowInteropHelper(_window).Handle;
+        if (hwnd == IntPtr.Zero) return;
+        if (!_window.IsVisible) _window.Show();
+        if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
+        ShowWindow(hwnd, SW_RESTORE);
+        SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        _window.Activate();
+        SetForegroundWindow(hwnd);
+    }
+
     public void SetUserHidden(bool hidden) => _userHidden = hidden;
 
     public Point GetScreenPosition()
@@ -89,6 +102,7 @@ public sealed class DesktopHostManager : IDisposable
     {
         var foreground = GetForegroundWindow();
         if (foreground == IntPtr.Zero) return false;
+        if (foreground == GetShellWindow()) return true;
         var progman = FindWindow("Progman", "Program Manager");
         if (foreground == progman) return true;
         var desktopHost = GetDesktopIconsHost();
@@ -126,11 +140,13 @@ public sealed class DesktopHostManager : IDisposable
     private delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr lParam);
     private delegate void WinEventDelegate(IntPtr hook, uint evt, IntPtr hwnd, int idObject, int idChild, uint thread, uint time);
     private const uint EVENT_SYSTEM_FOREGROUND = 0x0003, WINEVENT_OUTOFCONTEXT = 0x0000, WINEVENT_SKIPOWNPROCESS = 0x0002;
-    private const int SW_SHOWNOACTIVATE = 4;
+    private const int SW_SHOWNOACTIVATE = 4, SW_RESTORE = 9;
     private const uint SWP_NOSIZE = 0x0001, SWP_NOMOVE = 0x0002, SWP_NOZORDER = 0x0004, SWP_NOACTIVATE = 0x0010;
     private static readonly IntPtr HWND_TOP = IntPtr.Zero, HWND_BOTTOM = new(1), HWND_TOPMOST = new(-1), HWND_NOTOPMOST = new(-2);
     [StructLayout(LayoutKind.Sequential)] private struct RectNative { public int Left, Top, Right, Bottom; }
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern IntPtr GetShellWindow();
+    [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hwnd);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string? className, string? windowName);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindowEx(IntPtr parent, IntPtr childAfter, string? className, string? windowName);
     [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
