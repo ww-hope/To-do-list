@@ -1,5 +1,5 @@
 ﻿#define MyAppName "DeskTask"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.3"
 #define MyAppPublisher "DeskTask"
 #define MyAppExeName "DeskTask.exe"
 
@@ -29,7 +29,7 @@ Source: "Payload\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs creat
 
 [Icons]
 Name: "{group}\DeskTask"; Filename: "{app}\DeskTask.exe"; WorkingDir: "{app}"; IconFilename: "{app}\DeskTask.exe"
-Name: "{userstartup}\DeskTask"; Filename: "{app}\DeskTask.exe"; Parameters: "--tray"; WorkingDir: "{app}"; Tasks: autostart
+Name: "{userstartup}\DeskTask"; Filename: "{app}\DeskTask.exe"; WorkingDir: "{app}"; Tasks: autostart
 
 [Run]
 Filename: "{app}\DeskTask.exe"; Description: "启动 DeskTask"; Flags: postinstall nowait skipifsilent unchecked

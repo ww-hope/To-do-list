@@ -36,6 +36,7 @@ public partial class MainWindow : Window
     private readonly DesktopHostManager _desktop;
     private readonly Forms.NotifyIcon _tray;
     private readonly DispatcherTimer _reminderTimer;
+    private readonly DispatcherTimer _positionSaveTimer;
     private ReminderToastWindow? _reminderToast;
     private MenuItem? _lockMenuItem;
     private MenuItem? _historyMenuItem;
@@ -54,6 +55,25 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _desktop = new DesktopHostManager(this);
+        RestoreWindowLayout();
+        _positionSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
+        _positionSaveTimer.Tick += (_, _) =>
+        {
+            _positionSaveTimer.Stop();
+            SaveWindowLayout();
+        };
+        LocationChanged += (_, _) =>
+        {
+            if (!IsLoaded) return;
+            _positionSaveTimer.Stop();
+            _positionSaveTimer.Start();
+        };
+        SizeChanged += (_, _) =>
+        {
+            if (!IsLoaded) return;
+            _positionSaveTimer.Stop();
+            _positionSaveTimer.Start();
+        };
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add("显示待办面板", null, (_, _) => ShowPanel());
         menu.Items.Add("新建待办", null, (_, _) => { ShowPanel(); QuickInput.Focus(); });
@@ -106,8 +126,14 @@ public partial class MainWindow : Window
     private IntPtr WindowProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
         const int WM_NCHITTEST = 0x0084, HTCAPTION = 2, HTCLIENT = 1;
+        const int WM_EXITSIZEMOVE = 0x0232;
         const int HTLEFT = 10, HTRIGHT = 11, HTTOP = 12, HTTOPLEFT = 13, HTTOPRIGHT = 14;
         const int HTBOTTOM = 15, HTBOTTOMLEFT = 16, HTBOTTOMRIGHT = 17;
+        if (message == WM_EXITSIZEMOVE)
+        {
+            SaveWindowLayout();
+            return IntPtr.Zero;
+        }
         if (message == WM_NCHITTEST)
         {
             var packed = lParam.ToInt64();
@@ -152,6 +178,38 @@ public partial class MainWindow : Window
             Hide();
             Opacity = 1;
         }
+    }
+
+    private void RestoreWindowLayout()
+    {
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        if (double.TryParse(_store.GetSetting("WindowWidth"), System.Globalization.NumberStyles.Float, culture, out var savedWidth) && double.IsFinite(savedWidth))
+            Width = Math.Clamp(savedWidth, MinWidth, Math.Max(MinWidth, SystemParameters.VirtualScreenWidth));
+        if (double.TryParse(_store.GetSetting("WindowHeight"), System.Globalization.NumberStyles.Float, culture, out var savedHeight) && double.IsFinite(savedHeight))
+            Height = Math.Clamp(savedHeight, MinHeight, Math.Max(MinHeight, SystemParameters.VirtualScreenHeight));
+
+        var leftText = _store.GetSetting("WindowLeft");
+        var topText = _store.GetSetting("WindowTop");
+        if (!double.TryParse(leftText, System.Globalization.NumberStyles.Float, culture, out var savedLeft) ||
+            !double.TryParse(topText, System.Globalization.NumberStyles.Float, culture, out var savedTop)) return;
+
+        var minLeft = SystemParameters.VirtualScreenLeft;
+        var minTop = SystemParameters.VirtualScreenTop;
+        var maxLeft = Math.Max(minLeft, minLeft + SystemParameters.VirtualScreenWidth - Width);
+        var maxTop = Math.Max(minTop, minTop + SystemParameters.VirtualScreenHeight - Height);
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Left = Math.Clamp(savedLeft, minLeft, maxLeft);
+        Top = Math.Clamp(savedTop, minTop, maxTop);
+    }
+
+    private void SaveWindowLayout()
+    {
+        if (!IsLoaded || !double.IsFinite(Left) || !double.IsFinite(Top) || !double.IsFinite(Width) || !double.IsFinite(Height)) return;
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        _store.SetSetting("WindowLeft", Left.ToString(culture));
+        _store.SetSetting("WindowTop", Top.ToString(culture));
+        _store.SetSetting("WindowWidth", Width.ToString(culture));
+        _store.SetSetting("WindowHeight", Height.ToString(culture));
     }
 
     public void StartHiddenToTray()
@@ -209,7 +267,7 @@ public partial class MainWindow : Window
         var meta = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,5,0,0) };
         if (task.Recurrence != RecurrencePattern.None)
             meta.Children.Add(new TextBlock { Text = "  ·  循环" + RecurrenceLabel(task.Recurrence), FontSize = 10, Foreground = new SolidColorBrush(Color.FromRgb(69,123,114)) });
-        if (task.PlannedDate < DateOnly.FromDateTime(DateTime.Today) && !task.IsDone) meta.Children.Add(new TextBlock { Text = "  ·  已逾期", FontSize = 10, Foreground = new SolidColorBrush(Color.FromRgb(187,91,74)) });
+        if (task.DueAt is DateTime overdueAt && overdueAt < DateTime.Now && !task.IsDone) meta.Children.Add(new TextBlock { Text = "  ·  已逾期", FontSize = 10, Foreground = new SolidColorBrush(Color.FromRgb(187,91,74)) });
         if (task.DueAt is DateTime due) meta.Children.Add(new TextBlock { Text = "  ·  截止 " + due.ToString("M月d日 HH:mm"), FontSize = 10, Foreground = new SolidColorBrush(Color.FromRgb(133,145,137)) });
         if (task.ReminderAt is DateTime reminder)
         {
@@ -319,7 +377,7 @@ public partial class MainWindow : Window
     }
     private void Header_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (!_headerDragging) return; _headerDragging = false; ((UIElement)sender).ReleaseMouseCapture(); e.Handled = true;
+        if (!_headerDragging) return; _headerDragging = false; ((UIElement)sender).ReleaseMouseCapture(); SaveWindowLayout(); e.Handled = true;
     }
     private void Hide_Click(object sender, RoutedEventArgs e) { _desktop.SetUserHidden(true); Hide(); }
     private void ShowPanel() { _desktop.SetUserHidden(false); Show(); WindowState = WindowState.Normal; Activate(); }
